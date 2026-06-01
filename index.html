@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Brain — Inteligencia Estratégica para tu Marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #060E1E;
+    --navy-mid: #0A1628;
+    --navy-light: #0F2040;
+    --navy-card: #0D1C35;
+    --blue: #2563EB;
+    --blue-bright: #3B82F6;
+    --blue-glow: #60A5FA;
+    --white: #FFFFFF;
+    --white-80: rgba(255,255,255,0.8);
+    --white-50: rgba(255,255,255,0.5);
+    --white-20: rgba(255,255,255,0.2);
+    --white-08: rgba(255,255,255,0.08);
+    --font-display: 'Plus Jakarta Sans', sans-serif;
+    --font-body: 'Inter Tight', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+  /* ─── SELECTION ─── */
+  ::selection { background: var(--blue); color: white; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s, border-bottom 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(6, 14, 30, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(37, 99, 235, 0.18);
+  }
+  .nav-logo {
+    display: flex; align-items: center;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .nav-logo svg { display: block; }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--white-80);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--blue);
+    color: white !important;
+    padding: 0.55rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 500 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--blue-bright) !important; transform: translateY(-1px); }
+
+  /* ─── HAMBURGER ─── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none; border: none; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--white); border-radius: 2px;
+    transition: 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ─── MOBILE MENU ─── */
+  .mobile-menu {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(6,14,30,0.98);
+    backdrop-filter: blur(20px);
+    z-index: 99;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu a {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 700;
+    color: var(--white); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--blue-bright); }
+
+  /* ─── CANVAS ─── */
+  #hero-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 6rem;
+    overflow: hidden;
+  }
+  .hero-bg-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -55%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(37,99,235,0.12);
+    border: 1px solid rgba(37,99,235,0.3);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--blue-glow);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.75rem;
+    position: relative; z-index: 1;
+    animation: fadeSlideUp 0.8s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--blue-bright);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    max-width: 880px;
+    position: relative; z-index: 1;
+    animation: fadeSlideUp 0.9s 0.1s ease both;
+  }
+  h1 .accent {
+    background: linear-gradient(135deg, var(--blue-bright) 0%, var(--blue-glow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--white-50);
+    max-width: 560px;
+    margin: 1.5rem auto 0;
+    font-weight: 300;
+    line-height: 1.7;
+    position: relative; z-index: 1;
+    animation: fadeSlideUp 1s 0.2s ease both;
+  }
+  .hero-actions {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    animation: fadeSlideUp 1s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: white;
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.975rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: none; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 0 0 rgba(37,99,235,0);
+  }
+  .btn-primary:hover {
+    background: var(--blue-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(37,99,235,0.4);
+  }
+  .btn-ghost {
+    color: var(--white-80);
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.975rem;
+    font-weight: 400;
+    text-decoration: none;
+    border: 1px solid var(--white-20);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--blue-bright);
+    color: white;
+    background: rgba(37,99,235,0.08);
+  }
+  .hero-stats {
+    display: flex; gap: 3rem; flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4rem;
+    position: relative; z-index: 1;
+    animation: fadeSlideUp 1s 0.4s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem; font-weight: 800;
+    color: var(--white);
+    display: block;
+  }
+  .hero-stat-num span { color: var(--blue-bright); }
+  .hero-stat-label {
+    font-size: 0.8rem;
+    color: var(--white-50);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .hero-divider {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(37,99,235,0.3), transparent);
+  }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--blue-bright);
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+  }
+  h2 .accent {
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-desc {
+    color: var(--white-50);
+    font-size: 1.05rem;
+    font-weight: 300;
+    max-width: 540px;
+    line-height: 1.7;
+  }
+
+  /* ─── SERVICIOS ─── */
+  #servicios { background: var(--navy-mid); }
+  .servicios-header { margin-bottom: 3.5rem; }
+  .servicios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5px;
+    border: 1.5px solid rgba(37,99,235,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .servicio-card {
+    background: var(--navy-card);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .servicio-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid transparent;
+    border-radius: 0;
+    background: linear-gradient(135deg, rgba(37,99,235,0.5), transparent) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .servicio-card:hover::before { opacity: 1; }
+  .servicio-card:hover { background: rgba(15, 32, 64, 0.95); }
+  .servicio-icon {
+    width: 52px; height: 52px;
+    background: rgba(37,99,235,0.12);
+    border: 1px solid rgba(37,99,235,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .servicio-card:hover .servicio-icon {
+    background: rgba(37,99,235,0.22);
+    border-color: rgba(37,99,235,0.5);
+  }
+  .servicio-icon svg { stroke: var(--blue-bright); }
+  .servicio-num {
+    position: absolute; top: 2rem; right: 2rem;
+    font-family: var(--font-display);
+    font-size: 3.5rem; font-weight: 800;
+    color: rgba(37,99,235,0.06);
+    line-height: 1;
+    pointer-events: none;
+    transition: color 0.3s;
+  }
+  .servicio-card:hover .servicio-num { color: rgba(37,99,235,0.1); }
+  .servicio-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .servicio-desc {
+    color: var(--white-50);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+  .servicio-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    margin-top: 1.25rem;
+  }
+  .servicio-tag {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.65rem;
+    background: rgba(37,99,235,0.1);
+    border: 1px solid rgba(37,99,235,0.15);
+    border-radius: 4px;
+    color: var(--blue-glow);
+    letter-spacing: 0.02em;
+  }
+
+  /* ─── POR QUÉ ELEGIRNOS ─── */
+  #por-que { background: var(--navy); }
+  .porque-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .porque-benefits {
+    display: flex; flex-direction: column; gap: 1.75rem;
+  }
+  .benefit {
+    display: flex; gap: 1.25rem; align-items: flex-start;
+  }
+  .benefit-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    background: rgba(37,99,235,0.1);
+    border: 1px solid rgba(37,99,235,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .benefit-icon svg { stroke: var(--blue-bright); }
+  .benefit-title {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .benefit-text {
+    color: var(--white-50);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+  .porque-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brain-visual {
+    width: 340px; height: 340px;
+    position: relative;
+  }
+  .brain-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(37,99,235,0.25);
+    animation: spinRing linear infinite;
+  }
+  .brain-ring:nth-child(1) {
+    inset: 0;
+    animation-duration: 20s;
+  }
+  .brain-ring:nth-child(2) {
+    inset: 30px;
+    border-color: rgba(37,99,235,0.18);
+    animation-duration: 15s;
+    animation-direction: reverse;
+  }
+  .brain-ring:nth-child(3) {
+    inset: 60px;
+    border-color: rgba(59,130,246,0.2);
+    animation-duration: 25s;
+  }
+  .brain-ring::before {
+    content: '';
+    position: absolute;
+    top: -3px; left: 50%;
+    width: 6px; height: 6px;
+    background: var(--blue-bright);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px var(--blue-bright);
+  }
+  @keyframes spinRing { to { transform: rotate(360deg); } }
+  .brain-core {
+    position: absolute;
+    inset: 90px;
+    background: radial-gradient(circle at center, rgba(37,99,235,0.25) 0%, rgba(37,99,235,0.05) 60%, transparent 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brain-core svg { opacity: 0.8; }
+
+  /* ─── PROCESO ─── */
+  #proceso { background: var(--navy-mid); }
+  .proceso-header { margin-bottom: 4rem; }
+  .proceso-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .proceso-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(37,99,235,0.4), transparent);
+    z-index: 0;
+  }
+  .paso {
+    text-align: center;
+    padding: 0 1.5rem;
+    position: relative; z-index: 1;
+  }
+  .paso-num-wrap {
+    width: 56px; height: 56px;
+    background: var(--navy);
+    border: 1.5px solid rgba(37,99,235,0.35);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .paso:hover .paso-num-wrap {
+    border-color: var(--blue-bright);
+    background: rgba(37,99,235,0.12);
+    box-shadow: 0 0 20px rgba(37,99,235,0.25);
+  }
+  .paso-num {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--blue-bright);
+  }
+  .paso-icon { margin-bottom: 0.75rem; }
+  .paso-icon svg { stroke: var(--white-50); transition: stroke 0.3s; }
+  .paso:hover .paso-icon svg { stroke: var(--blue-glow); }
+  .paso-title {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .paso-desc {
+    color: var(--white-50);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ─── CTA FINAL ─── */
+  #cta-final {
+    background: var(--navy);
+    text-align: center;
+    padding: 7rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    bottom: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(37,99,235,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-glow-top {
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(37,99,235,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #cta-final h2 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    max-width: 780px;
+    margin: 0 auto 1.25rem;
+    position: relative; z-index: 1;
+  }
+  #cta-final p {
+    color: var(--white-50);
+    font-size: 1.05rem;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+    position: relative; z-index: 1;
+  }
+  #cta-final .btn-primary {
+    font-size: 1rem;
+    padding: 1rem 2.5rem;
+    position: relative; z-index: 1;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #030A16;
+    border-top: 1px solid rgba(37,99,235,0.1);
+    padding: 3rem 2rem;
+  }
+  .footer-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 2rem;
+  }
+  .footer-logo {
+    display: flex; align-items: center;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .footer-logo svg { display: block; }
+  .footer-email {
+    color: var(--white-50);
+    font-size: 0.875rem;
+    margin-top: 0.3rem;
+    transition: color 0.2s;
+    text-decoration: none;
+    display: block;
+  }
+  .footer-email:hover { color: var(--blue-glow); }
+  .footer-socials {
+    display: flex; gap: 0.75rem;
+  }
+  .social-link {
+    width: 40px; height: 40px;
+    background: var(--white-08);
+    border: 1px solid var(--white-20);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .social-link:hover {
+    background: rgba(37,99,235,0.2);
+    border-color: rgba(37,99,235,0.5);
+    transform: translateY(-2px);
+  }
+  .social-link svg { stroke: var(--white-80); }
+  .footer-copy {
+    color: var(--white-50);
+    font-size: 0.8rem;
+    text-align: right;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ─── WHATSAPP INLINE BUTTON ─── */
+  .btn-wa-inline {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: #25D366;
+    color: white;
+    padding: 0.85rem 1.75rem;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-wa-inline:hover {
+    background: #1ebe5d;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+  }
+
+  /* ─── WHATSAPP FLOATING BUTTON ─── */
+  #wa-float {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    z-index: 200;
+    display: flex; align-items: center; gap: 0;
+    background: #25D366;
+    color: white;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 4px 24px rgba(37,211,102,0.4);
+    overflow: hidden;
+    transition: box-shadow 0.3s, transform 0.3s;
+    max-width: 56px;
+    animation: floatIn 0.6s 1s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes floatIn {
+    from { opacity: 0; transform: scale(0.5) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  #wa-float:hover {
+    max-width: 220px;
+    box-shadow: 0 8px 32px rgba(37,211,102,0.5);
+    transform: translateY(-2px);
+  }
+  #wa-float .wa-icon {
+    width: 56px; height: 56px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #wa-float .wa-label {
+    white-space: nowrap;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding-right: 1.1rem;
+    opacity: 0;
+    transition: opacity 0.2s 0.1s;
+    pointer-events: none;
+  }
+  #wa-float:hover .wa-label { opacity: 1; }
+
+  /* ─── DIVIDER LINE ─── */
+  .line-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(37,99,235,0.2), transparent);
+    margin: 0;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 960px) {
+    .porque-layout { grid-template-columns: 1fr; }
+    .porque-visual { display: none; }
+    .proceso-steps { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+    .proceso-steps::before { display: none; }
+  }
+  @media (max-width: 700px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero-stats { gap: 2rem; }
+    .proceso-steps { grid-template-columns: 1fr; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+    .footer-copy { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo" style="gap:0;">
+    <svg width="140" height="36" viewBox="0 0 340 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Brain left half -->
+      <g stroke="#2B6FD4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M38 22 C28 22 20 30 20 40 C20 46 23 51 28 54 C26 56 25 59 26 62 C27 66 31 69 35 68 C36 71 39 74 43 74 C47 74 50 71 51 68 L51 22 C46 20 42 20 38 22Z" stroke-width="2"/>
+        <path d="M51 34 C46 32 40 33 36 36" />
+        <path d="M51 44 C45 42 38 43 34 47" />
+        <path d="M51 54 C46 52 41 53 38 57" />
+        <path d="M28 54 C31 52 35 53 37 56" />
+      </g>
+      <!-- Circuit dots and lines right half of brain -->
+      <g stroke="#2B6FD4" stroke-width="1.8" stroke-linecap="round" fill="none">
+        <path d="M51 26 L62 26 L68 20" />
+        <path d="M51 36 L60 36 L60 30 L68 30" />
+        <path d="M51 46 L64 46 L64 52 L70 52" />
+        <path d="M51 56 L60 56 L60 62 L66 62" />
+        <path d="M51 66 L58 66 L58 70 L64 70" />
+        <path d="M62 26 L62 36" />
+        <path d="M64 46 L64 36 L68 36" />
+      </g>
+      <!-- Circuit endpoint circles -->
+      <g fill="#2B6FD4">
+        <circle cx="68" cy="20" r="2.5"/>
+        <circle cx="68" cy="30" r="2.5"/>
+        <circle cx="68" cy="36" r="2.5"/>
+        <circle cx="70" cy="52" r="2.5"/>
+        <circle cx="66" cy="62" r="2.5"/>
+        <circle cx="64" cy="70" r="2.5"/>
+        <circle cx="60" cy="36" r="1.8"/>
+        <circle cx="64" cy="46" r="1.8"/>
+      </g>
+      <!-- DIGITAL text -->
+      <text x="86" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#FFFFFF" letter-spacing="1">DIGITAL</text>
+      <!-- BRAIN text in blue -->
+      <text x="86" y="72" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#2B6FD4" letter-spacing="1">BRAIN</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#por-que">¿Por qué?</a></li>
+    <li><a href="#proceso">Proceso</a></li>
+    <li><a href="https://wa.me/573219356813?text=Hola%2C%20quiero%20crecer%20mi%20marca%20con%20Digital%20Brain" target="_blank" rel="noopener" class="btn-primary" class="nav-cta">Contáctanos</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#servicios" class="mob-link">Servicios</a>
+  <a href="#por-que" class="mob-link">¿Por qué?</a>
+  <a href="#proceso" class="mob-link">Proceso</a>
+  <a href="#cta-final" class="mob-link">Contáctanos</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-bg-glow"></div>
+
+  <div class="hero-badge">Agencia de Marketing Digital</div>
+
+  <h1>Tu marca merece<br>una <span class="accent">mente estratégica</span><br>detrás.</h1>
+
+  <p class="hero-sub">
+    No más inversión sin retorno. Convertimos tu presencia digital en un motor real de crecimiento, con estrategia, datos y creatividad que genera resultados medibles.
+  </p>
+
+  <div class="hero-actions">
+    <a href="https://wa.me/573219356813?text=Hola%2C%20quiero%20crecer%20mi%20marca%20con%20Digital%20Brain" target="_blank" rel="noopener" class="btn-primary">Quiero crecer mi marca →</a>
+    <a href="#servicios" class="btn-ghost">Ver servicios</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num">+3<span>x</span></span>
+      <span class="hero-stat-label">ROI promedio</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">150<span>+</span></span>
+      <span class="hero-stat-label">Marcas impactadas</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">98<span>%</span></span>
+      <span class="hero-stat-label">Satisfacción</span>
+    </div>
+  </div>
+
+  <div class="hero-divider"></div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="container">
+    <div class="servicios-header reveal">
+      <p class="section-label">Nuestros servicios</p>
+      <h2>Lo que hacemos<br>para <span class="accent">hacerte crecer</span></h2>
+      <p class="section-desc" style="margin-top:1rem;">Desde la primera impresión hasta la conversión final. Cubrimos cada punto de contacto de tu presencia digital.</p>
+    </div>
+
+    <div class="servicios-grid">
+
+      <div class="servicio-card reveal">
+        <span class="servicio-num">01</span>
+        <div class="servicio-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <h3 class="servicio-title">Sitios web &<br>Landing Pages</h3>
+        <p class="servicio-desc">Diseñamos experiencias digitales que no solo se ven bien — convierten. Cada página construida para que tus visitantes se conviertan en clientes.</p>
+        <div class="servicio-tags">
+          <span class="servicio-tag">Diseño UX/UI</span>
+          <span class="servicio-tag">Conversión</span>
+          <span class="servicio-tag">Responsive</span>
+        </div>
+      </div>
+
+      <div class="servicio-card reveal reveal-delay-1">
+        <span class="servicio-num">02</span>
+        <div class="servicio-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+        </div>
+        <h3 class="servicio-title">Posicionamiento<br>de Marca con Google Ads</h3>
+        <p class="servicio-desc">Aparece justo cuando tu cliente ideal te está buscando. Gestionamos campañas de Google Ads para empresas y emprendedores con ROI demostrable.</p>
+        <div class="servicio-tags">
+          <span class="servicio-tag">Google Ads</span>
+          <span class="servicio-tag">Branding</span>
+          <span class="servicio-tag">SEM</span>
+        </div>
+      </div>
+
+      <div class="servicio-card reveal reveal-delay-2">
+        <span class="servicio-num">03</span>
+        <div class="servicio-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3 class="servicio-title">Campañas<br>Publicitarias Digitales</h3>
+        <p class="servicio-desc">Estrategias de publicidad pagada que conectan con tu audiencia correcta, en el momento correcto, con el mensaje que realmente mueve a la acción.</p>
+        <div class="servicio-tags">
+          <span class="servicio-tag">Meta Ads</span>
+          <span class="servicio-tag">Segmentación</span>
+          <span class="servicio-tag">Creativos</span>
+        </div>
+      </div>
+
+    </div>
+    <div style="text-align:center; margin-top:2.5rem;" class="reveal">
+      <a href="https://wa.me/573219356813?text=Hola%2C%20me%20interesa%20uno%20de%20sus%20servicios" target="_blank" rel="noopener" class="btn-wa-inline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.554 4.118 1.524 5.847L.057 23.885a.5.5 0 0 0 .611.61l6.037-1.467A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.693-.5-5.24-1.375l-.374-.22-3.884.944.963-3.884-.228-.38A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Consultar por WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="line-divider"></div>
+
+<!-- POR QUÉ ELEGIRNOS -->
+<section id="por-que">
+  <div class="container">
+    <div class="porque-layout">
+      <div>
+        <div class="reveal">
+          <p class="section-label">¿Por qué Digital Brain?</p>
+          <h2>No somos una agencia<br><span class="accent">más del montón</span></h2>
+          <p class="section-desc" style="margin-top:1rem; margin-bottom:2.5rem;">Cada decisión que tomamos está respaldada por datos, adaptada a tu negocio y ejecutada con precisión.</p>
+        </div>
+
+        <div class="porque-benefits">
+          <div class="benefit reveal reveal-delay-1">
+            <div class="benefit-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <div>
+              <p class="benefit-title">Resultados medibles, no promesas vacías</p>
+              <p class="benefit-text">Todo lo que hacemos se puede rastrear. Reportes claros, métricas reales, decisiones basadas en datos — no en intuición.</p>
+            </div>
+          </div>
+
+          <div class="benefit reveal reveal-delay-2">
+            <div class="benefit-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+            </div>
+            <div>
+              <p class="benefit-title">Estrategia hecha a tu medida</p>
+              <p class="benefit-text">No usamos plantillas genéricas. Entendemos tu industria, tu competencia y tu cliente ideal antes de trazar cualquier plan.</p>
+            </div>
+          </div>
+
+          <div class="benefit reveal reveal-delay-3">
+            <div class="benefit-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div>
+              <p class="benefit-title">Ejecución rápida y sin fricciones</p>
+              <p class="benefit-text">Equipos ágiles que entregan en tiempos reales. Sin burocracia ni reuniones infinitas — solo resultados en movimiento.</p>
+            </div>
+          </div>
+
+          <div class="benefit reveal reveal-delay-4">
+            <div class="benefit-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <p class="benefit-title">Acompañamiento y transparencia total</p>
+              <p class="benefit-text">Comunicación constante, acceso a tus métricas y un equipo que actúa como socio estratégico, no como proveedor.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="porque-visual reveal">
+        <div class="brain-visual">
+          <div class="brain-ring"></div>
+          <div class="brain-ring"></div>
+          <div class="brain-ring"></div>
+          <div class="brain-core">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.14z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.14z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="line-divider"></div>
+
+<!-- PROCESO -->
+<section id="proceso">
+  <div class="container">
+    <div class="proceso-header reveal">
+      <p class="section-label">Cómo trabajamos</p>
+      <h2>Del <span class="accent">briefing</span> al resultado,<br>sin rodeos</h2>
+    </div>
+
+    <div class="proceso-steps">
+
+      <div class="paso reveal">
+        <div class="paso-num-wrap">
+          <span class="paso-num">01</span>
+        </div>
+        <div class="paso-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3 class="paso-title">Briefing</h3>
+        <p class="paso-desc">Escuchamos. Entendemos tu negocio, tus objetivos, tu audiencia y el problema que querés resolver.</p>
+      </div>
+
+      <div class="paso reveal reveal-delay-1">
+        <div class="paso-num-wrap">
+          <span class="paso-num">02</span>
+        </div>
+        <div class="paso-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.14z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.14z"/></svg>
+        </div>
+        <h3 class="paso-title">Estrategia</h3>
+        <p class="paso-desc">Diseñamos un plan de acción concreto, con canales, presupuesto, métricas y cronograma claro.</p>
+      </div>
+
+      <div class="paso reveal reveal-delay-2">
+        <div class="paso-num-wrap">
+          <span class="paso-num">03</span>
+        </div>
+        <div class="paso-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3 class="paso-title">Ejecución</h3>
+        <p class="paso-desc">Activamos las campañas, lanzamos las plataformas y ponemos en marcha cada pieza del engranaje digital.</p>
+      </div>
+
+      <div class="paso reveal reveal-delay-3">
+        <div class="paso-num-wrap">
+          <span class="paso-num">04</span>
+        </div>
+        <div class="paso-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <h3 class="paso-title">Resultados</h3>
+        <p class="paso-desc">Medimos, optimizamos y escalamos. Cada ciclo es más eficiente que el anterior. Tus resultados mejoran con el tiempo.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section id="cta-final">
+  <div class="cta-glow-top"></div>
+  <div class="cta-glow"></div>
+  <div class="container">
+    <p class="section-label reveal" style="text-align:center;">Empezá hoy</p>
+    <h2 class="reveal">Tu próximo cliente<br>ya te está <span class="accent">buscando.</span><br>¿Vas a estar ahí?</h2>
+    <p class="reveal">El mejor momento para invertir en tu marca digital fue ayer. El segundo mejor momento es ahora.</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:0.5rem;" class="reveal">
+      <a href="https://wa.me/573219356813?text=Hola%2C%20quiero%20crecer%20mi%20marca%20con%20Digital%20Brain" target="_blank" rel="noopener" class="btn-primary" style="font-size:1rem;padding:1rem 2.5rem;">Quiero crecer mi marca →</a>
+      <a href="https://wa.me/573219356813" target="_blank" rel="noopener" class="btn-ghost" style="display:flex;align-items:center;gap:0.5rem;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.554 4.118 1.524 5.847L.057 23.885a.5.5 0 0 0 .611.61l6.037-1.467A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.693-.5-5.24-1.375l-.374-.22-3.884.944.963-3.884-.228-.38A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        +57 321 935 6813
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a href="#hero" class="footer-logo" style="gap:0;">
+        <svg width="150" height="40" viewBox="0 0 340 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#2B6FD4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M38 22 C28 22 20 30 20 40 C20 46 23 51 28 54 C26 56 25 59 26 62 C27 66 31 69 35 68 C36 71 39 74 43 74 C47 74 50 71 51 68 L51 22 C46 20 42 20 38 22Z" stroke-width="2"/>
+            <path d="M51 34 C46 32 40 33 36 36" />
+            <path d="M51 44 C45 42 38 43 34 47" />
+            <path d="M51 54 C46 52 41 53 38 57" />
+            <path d="M28 54 C31 52 35 53 37 56" />
+          </g>
+          <g stroke="#2B6FD4" stroke-width="1.8" stroke-linecap="round" fill="none">
+            <path d="M51 26 L62 26 L68 20" />
+            <path d="M51 36 L60 36 L60 30 L68 30" />
+            <path d="M51 46 L64 46 L64 52 L70 52" />
+            <path d="M51 56 L60 56 L60 62 L66 62" />
+            <path d="M51 66 L58 66 L58 70 L64 70" />
+            <path d="M62 26 L62 36" />
+            <path d="M64 46 L64 36 L68 36" />
+          </g>
+          <g fill="#2B6FD4">
+            <circle cx="68" cy="20" r="2.5"/>
+            <circle cx="68" cy="30" r="2.5"/>
+            <circle cx="68" cy="36" r="2.5"/>
+            <circle cx="70" cy="52" r="2.5"/>
+            <circle cx="66" cy="62" r="2.5"/>
+            <circle cx="64" cy="70" r="2.5"/>
+            <circle cx="60" cy="36" r="1.8"/>
+            <circle cx="64" cy="46" r="1.8"/>
+          </g>
+          <text x="86" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#FFFFFF" letter-spacing="1">DIGITAL</text>
+          <text x="86" y="72" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="26" fill="#2B6FD4" letter-spacing="1">BRAIN</text>
+        </svg>
+      </a>
+      <a href="https://wa.me/573219356813" target="_blank" rel="noopener" class="footer-email" style="display:flex;align-items:center;gap:0.4rem;margin-top:0.4rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--blue-glow)"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.554 4.118 1.524 5.847L.057 23.885a.5.5 0 0 0 .611.61l6.037-1.467A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.693-.5-5.24-1.375l-.374-.22-3.884.944.963-3.884-.228-.38A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        +57 321 935 6813
+      </a>
+    </div>
+
+    <div class="footer-socials">
+      <!-- Instagram -->
+      <a href="#" class="social-link" aria-label="Instagram">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+      <!-- LinkedIn -->
+      <a href="#" class="social-link" aria-label="LinkedIn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      </a>
+      <!-- X / Twitter -->
+      <a href="#" class="social-link" aria-label="X (Twitter)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M4 20 20 4"/></svg>
+      </a>
+      <!-- Facebook -->
+      <a href="#" class="social-link" aria-label="Facebook">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </a>
+    </div>
+
+    <div class="footer-copy">
+      <p>© 2025 Digital Brain.</p>
+      <p style="margin-top:0.2rem; color: var(--white-20);">Inteligencia estratégica para tu marca.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOATING BUTTON -->
+<a id="wa-float" href="https://wa.me/573219356813?text=Hola%2C%20me%20interesa%20saber%20m%C3%A1s%20sobre%20Digital%20Brain" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+  <div class="wa-icon">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.554 4.118 1.524 5.847L.057 23.885a.5.5 0 0 0 .611.61l6.037-1.467A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.693-.5-5.24-1.375l-.374-.22-3.884.944.963-3.884-.228-.38A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+  </div>
+  <span class="wa-label">Escribinos</span>
+</a>
+
+<script>
+// ─── NAV SCROLL ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ─── HAMBURGER ───
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+});
+document.querySelectorAll('.mob-link').forEach(link => {
+  link.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+
+// ─── INTERSECTION OBSERVER ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// ─── HERO CANVAS (particles + neural network) ───
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], animFrame;
+
+function resize() {
+  const hero = document.getElementById('hero');
+  W = canvas.width = hero.offsetWidth;
+  H = canvas.height = hero.offsetHeight;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+}
+
+class Particle {
+  constructor() { this.init(); }
+  init() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    const speed = Math.random() * 0.4 + 0.1;
+    const angle = Math.random() * Math.PI * 2;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.r = Math.random() * 0.8 + 0.3;
+    this.alpha = Math.random() * 0.5 + 0.25;
+    this.bright = Math.random() < 0.15;
+  }
+  respawn() {
+    const side = Math.floor(Math.random() * 4);
+    if (side === 0) { this.x = Math.random() * W; this.y = 0; }
+    else if (side === 1) { this.x = W; this.y = Math.random() * H; }
+    else if (side === 2) { this.x = Math.random() * W; this.y = H; }
+    else { this.x = 0; this.y = Math.random() * H; }
+    const speed = Math.random() * 0.4 + 0.1;
+    const angle = Math.random() * Math.PI * 2;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.r = Math.random() * 0.8 + 0.3;
+    this.alpha = Math.random() * 0.5 + 0.25;
+    this.bright = Math.random() < 0.15;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < -5 || this.x > W + 5 || this.y < -5 || this.y > H + 5) this.respawn();
+  }
+  draw() {
+    if (this.bright) {
+      const grd = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r * 4);
+      grd.addColorStop(0, `rgba(147, 197, 253, ${this.alpha * 0.8})`);
+      grd.addColorStop(1, `rgba(37, 99, 235, 0)`);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r * 4, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = this.bright
+      ? `rgba(200, 230, 255, ${this.alpha})`
+      : `rgba(96, 165, 250, ${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+function initParticles() {
+  particles = [];
+  const count = Math.max(350, Math.floor((W * H) / 2200));
+  for (let i = 0; i < count; i++) particles.push(new Particle());
+}
+
+function drawLines() {
+  const dist = 120;
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = dx * dx + dy * dy;
+      if (d < dist * dist) {
+        const alpha = (1 - Math.sqrt(d) / dist) * 0.35;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(59, 130, 246, ${alpha})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  animFrame = requestAnimationFrame(animate);
+}
+
+resize();
+initParticles();
+animate();
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    resize();
+    initParticles();
+  }, 200);
+});
+
+// ─── SMOOTH ANCHOR SCROLL ───
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      const offset = 80;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  });
+});
+</script>
+</body>
+</html>
